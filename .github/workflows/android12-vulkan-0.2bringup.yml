@@ -61,7 +61,7 @@ jobs:
             -PnxGenericHost=true \
             -PnxGames=010093801237C000 \
             -PnxMinSdk=31 \
-            -PnxVersion=0.2bringup \
+            -PnxAndroidVersionName=0.2bringup \
             -PnxVersionCode=2 \
             -PnxPackStage="$NX_PACK_STAGE" \
             apk
