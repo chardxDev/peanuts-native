@@ -51,7 +51,7 @@ jobs:
           test -s "$STAGE/lib/libunoodle.so"
           test -s "$STAGE/python/lib/python3.14/lib-dynload/_nxyaz0.cpython-314-aarch64-linux-android.so"
 
-      - name: Build ARM64 bring-up APK (version 0.2bringup)
+      - name: Build ARM64 APK from upstream 0.1.10 source
         working-directory: android/app
         env:
           NX_PACK_STAGE: ${{ runner.temp }}/peanuts-ondevice/stage
@@ -62,7 +62,6 @@ jobs:
             -PnxGenericHost=true \
             -PnxMinSdk=31 \
             -PnxVersion=0.1.10 \
-            -PnxAndroidVersionName=0.2bringup \
             -PnxVersionCode=2 \
             -PnxPackStage="$NX_PACK_STAGE" \
             apk
@@ -74,14 +73,14 @@ jobs:
           BUILD_TOOLS="$ANDROID_SDK_ROOT/build-tools/$(ls "$ANDROID_SDK_ROOT/build-tools" | sort -V | tail -1)"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | tee "$RUNNER_TEMP/apk-badging.txt"
           grep -q "versionCode='2'" "$RUNNER_TEMP/apk-badging.txt"
-          grep -q "versionName='0.2bringup'" "$RUNNER_TEMP/apk-badging.txt"
+          grep -q "versionName='0.1.10'" "$RUNNER_TEMP/apk-badging.txt"
           grep -q "sdkVersion:'31'" "$RUNNER_TEMP/apk-badging.txt"
           grep -q "native-code: 'arm64-v8a'" "$RUNNER_TEMP/apk-badging.txt"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: peanuts-native-android12-0.2bringup-arm64
+          name: peanuts-native-android12-vulkan11-0.1.10-arm64
           path: android/app/out/nxnative-android-peanuts.apk
           if-no-files-found: error
           retention-days: 14
@@ -89,8 +88,8 @@ jobs:
       - name: Publish experimental prerelease
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android12-vulkan-0.2bringup-${{ github.run_number }}
-          name: Android 12 Vulkan / Peanuts 0.2bringup ARM64 ${{ github.run_number }}
+          tag_name: android12-vulkan11-0.1.10-${{ github.run_number }}
+          name: Android 12 Vulkan 1.1 / Peanuts 0.1.10 ARM64 ${{ github.run_number }}
           prerelease: true
           generate_release_notes: true
           files: android/app/out/nxnative-android-peanuts.apk
