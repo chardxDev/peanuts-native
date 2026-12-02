@@ -1,4 +1,4 @@
-name: Android 12 Vulkan / Peanuts 0.2bringup ARM64
+name: Android 12 Vulkan / Peanuts 0.1.10 internal - Android 0.2bringup ARM64
 
 on:
   push:
