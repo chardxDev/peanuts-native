@@ -1,4 +1,5 @@
 name: Android 12 Vulkan loader 1.1 / Peanuts 0.1.10 - ARM64
+# Do not set -PnxGames: use android/app/gradle.properties' full 0.1.10 Switch 1 supported-title list.
 
 on:
   push:
