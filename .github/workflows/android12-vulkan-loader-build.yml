@@ -67,13 +67,20 @@ jobs:
             -PnxPackEngine=native \
             -PnxPackStage="$RUNNER_TEMP/peanuts-stage/stage"
 
+      # Print the actual badging and check each field independently. AAPT can
+      # insert versionCodeMajor between versionCode and versionName, so a single
+      # exact substring was too strict and caused the upload to be skipped.
       - name: Verify APK metadata
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
           test -f "$APK"
-          "$AAPT" dump badging "$APK" | grep -F "package: name='dev.nxnative.android.peanuts' versionCode='101100' versionName='0.1.11'"
-          "$AAPT" dump badging "$APK" | grep -F "application-label:'Banana Native peanuts'"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          printf '%s\n' "$BADGING"
+          printf '%s\n' "$BADGING" | grep -F "name='dev.nxnative.android.peanuts'"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='101100'"
+          printf '%s\n' "$BADGING" | grep -F "versionName='0.1.11'"
+          printf '%s\n' "$BADGING" | grep -F "application-label:'Banana Native peanuts'"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
