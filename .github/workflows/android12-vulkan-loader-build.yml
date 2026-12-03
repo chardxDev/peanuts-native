@@ -55,12 +55,14 @@ jobs:
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           sh dm/peanuts/pack_worker/build.sh "$RUNNER_TEMP/peanuts-stage/stage" "$RUNNER_TEMP/peanuts-stage/py/prefix/include/python3.14"
 
-      - name: Build Android 12 Vulkan-mod APK as Peanuts Native 0.1.11 (update code)
+      - name: Build Android 12 Vulkan-mod APK as a side-by-side recovery app (keeps 0.1.10 installed)
         run: |
           cd android/app
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug \
             -PnxApp=peanuts \
+            -PnxAppId=peanutsrecovery \
+            -PnxLabel='Peanuts Native 0.1.11 Recovery' \
             -PnxVersion=0.1.11 \
             -PnxVersionCode=101101 \
             -PnxMinSdk=31 \
@@ -84,7 +86,7 @@ jobs:
           data = open(sys.argv[1], encoding="utf-8").read()
           line = next((x for x in data.splitlines() if x.startswith("package: ")), "")
           checks = {
-              "package": (r"name='([^']+)'", "dev.nxnative.android.peanuts"),
+              "package": (r"name='([^']+)'", "dev.nxnative.android.peanutsrecovery"),
               "version code": (r"versionCode='([^']+)'", "101101"),
               "version name": (r"versionName='([^']+)'", "0.1.11"),
           }
@@ -96,14 +98,14 @@ jobs:
                   raise SystemExit(f"APK {label} mismatch: expected {expected}, got {actual}")
           app_labels = re.findall(r"application-label(?:-[^:]+)?:'([^']*)'", data)
           print("app labels:", app_labels or "<not found>")
-          if not any(label == "Banana Native peanuts" for label in app_labels):
-              raise SystemExit("APK app label mismatch")
+          if not any(label == "Peanuts Native 0.1.11 Recovery" for label in app_labels):
+              raise SystemExit("APK recovery app label mismatch")
           PY
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: peanuts-native-android12-vulkan-loader-0.1.11-code-101101
+          name: peanuts-native-android12-vulkan-loader-0.1.11-recovery-code-101101
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
