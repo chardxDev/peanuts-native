@@ -37,7 +37,6 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug \
             -PnxApp=peanuts \
-            -PnxVersion=0.1.10 \
             -PnxMinSdk=31 \
             -PnxPackEngine=native \
             -PnxPackStage="$RUNNER_TEMP/peanuts-stage/stage"
