@@ -22,6 +22,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -38,7 +39,17 @@ jobs:
       - name: Install Android NDK
         run: sdkmanager "ndk;27.2.12479018"
 
+      # Reuse the native packer stage between builds. Its key changes whenever
+      # the packer or one of its native components changes.
+      - name: Cache native packer stage
+        id: packer-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/peanuts-stage
+          key: peanuts-stage-v1-${{ runner.os }}-${{ hashFiles('android/ondevice/**', 'dm/third_party/zstd-zbic/**', 'dm/gfx/tools/dmsh_xlate_android/**', 'dm/gfx/tools/vk_android_spv_native/**', 'dm/tools/rwspin_native/**', 'dm/third_party/ooz/**') }}
+
       - name: Build native on-device packer stage
+        if: steps.packer-cache.outputs.cache-hit != 'true'
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           zsh android/ondevice/build.sh "$RUNNER_TEMP/peanuts-stage" all
