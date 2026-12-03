@@ -55,22 +55,20 @@ jobs:
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           sh dm/peanuts/pack_worker/build.sh "$RUNNER_TEMP/peanuts-stage/stage" "$RUNNER_TEMP/peanuts-stage/py/prefix/include/python3.14"
 
-      - name: Build Android 12 Vulkan-mod APK as Peanuts Native 0.1.11
+      - name: Build Android 12 Vulkan-mod APK as Peanuts Native 0.1.11 (update code)
         run: |
           cd android/app
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug \
             -PnxApp=peanuts \
             -PnxVersion=0.1.11 \
-            -PnxVersionCode=101100 \
+            -PnxVersionCode=101101 \
             -PnxMinSdk=31 \
             -PnxPackEngine=native \
             -PnxPackStage="$RUNNER_TEMP/peanuts-stage/stage"
 
       - name: Verify APK metadata
         run: |
-          # Gradle renames this test-app APK to nxnative-android-peanuts.apk.
-          # Locate the generated APK rather than assuming app-debug.apk.
           APK="$(find android/app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
           if [ -z "$APK" ]; then
             echo "No APK found in the debug output directory."
@@ -87,7 +85,7 @@ jobs:
           line = next((x for x in data.splitlines() if x.startswith("package: ")), "")
           checks = {
               "package": (r"name='([^']+)'", "dev.nxnative.android.peanuts"),
-              "version code": (r"versionCode='([^']+)'", "101100"),
+              "version code": (r"versionCode='([^']+)'", "101101"),
               "version name": (r"versionName='([^']+)'", "0.1.11"),
           }
           for label, (pattern, expected) in checks.items():
@@ -105,7 +103,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: peanuts-native-android12-vulkan-loader-0.1.11-code-101100
+          name: peanuts-native-android12-vulkan-loader-0.1.11-code-101101
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
