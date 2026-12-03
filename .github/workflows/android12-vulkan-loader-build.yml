@@ -10,7 +10,6 @@ permissions:
 
 jobs:
   build:
-    # Use Intel macOS runner to avoid the arm64 runner capacity bottleneck.
     runs-on: macos-15-intel
     timeout-minutes: 180
     steps:
@@ -29,7 +28,6 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      # setup-android v3 splits packages on spaces. Keep the list on one line.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -39,7 +37,6 @@ jobs:
       - name: Install Android NDK
         run: sdkmanager "ndk;27.2.12479018"
 
-      # Reuse the native packer stage between builds.
       - name: Cache native packer stage
         id: packer-cache
         uses: actions/cache@v4
@@ -53,32 +50,35 @@ jobs:
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           zsh android/ondevice/build.sh "$RUNNER_TEMP/peanuts-stage" all
 
-      # Gradle needs the Peanuts-specific pack worker and Python extensions.
-      # Run this even after a cache restore to ensure the stage is complete.
       - name: Build Peanuts pack worker and Python extensions
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           sh dm/peanuts/pack_worker/build.sh "$RUNNER_TEMP/peanuts-stage/stage" "$RUNNER_TEMP/peanuts-stage/py/prefix/include/python3.14"
 
-      # Match the original Peanuts Native APK's metadata: version from peanuts/VERSION
-      # (currently 0.1.11), version code computed by Gradle (101100), package and icon
-      # from the original Peanuts test-app configuration, min SDK 31, target SDK 35.
-      - name: Build Android APK
+      - name: Build Android 12 Vulkan-mod APK as Peanuts Native 0.1.11
         run: |
-          PEANUTS_VERSION="$(cat peanuts/VERSION)"
           cd android/app
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug \
             -PnxApp=peanuts \
-            -PnxVersion="$PEANUTS_VERSION" \
+            -PnxVersion=0.1.11 \
+            -PnxVersionCode=101100 \
             -PnxMinSdk=31 \
             -PnxPackEngine=native \
             -PnxPackStage="$RUNNER_TEMP/peanuts-stage/stage"
 
+      - name: Verify APK metadata
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          test -f "$APK"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='dev.nxnative.android.peanuts' versionCode='101100' versionName='0.1.11'"
+          "$AAPT" dump badging "$APK" | grep -F "application-label:'Banana Native peanuts'"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: peanuts-native-android12-vulkan-loader
+          name: peanuts-native-android12-vulkan-loader-0.1.11-code-101100
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
