@@ -67,13 +67,18 @@ jobs:
             -PnxPackEngine=native \
             -PnxPackStage="$RUNNER_TEMP/peanuts-stage/stage"
 
-      # AAPT's label output can be locale-qualified or differ in ordering.
-      # Parse the package line field-by-field and report the label separately.
       - name: Verify APK metadata
         run: |
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          # Gradle renames this test-app APK to nxnative-android-peanuts.apk.
+          # Locate the generated APK rather than assuming app-debug.apk.
+          APK="$(find android/app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+          if [ -z "$APK" ]; then
+            echo "No APK found in the debug output directory."
+            ls -la android/app/build/outputs/apk/debug || true
+            exit 1
+          fi
+          echo "Verifying APK: $APK"
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
-          test -f "$APK"
           "$AAPT" dump badging "$APK" > "$RUNNER_TEMP/apk-badging.txt"
           cat "$RUNNER_TEMP/apk-badging.txt"
           python3 - "$RUNNER_TEMP/apk-badging.txt" <<'PY'
@@ -94,7 +99,7 @@ jobs:
           app_labels = re.findall(r"application-label(?:-[^:]+)?:'([^']*)'", data)
           print("app labels:", app_labels or "<not found>")
           if not any(label == "Banana Native peanuts" for label in app_labels):
-              print("NOTE: label not emitted by aapt; app label is set by Gradle's nxLabel.")
+              raise SystemExit("APK app label mismatch")
           PY
 
       - name: Upload APK
