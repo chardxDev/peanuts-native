@@ -105,7 +105,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: peanuts-native-android12-vulkan-loader-0.1.11-recovery-code-101101
+          name: peanuts-native-android12-vulkan-0.1.11-code-101101
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
