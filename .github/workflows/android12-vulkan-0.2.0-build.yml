@@ -1,4 +1,4 @@
-name: Android 12 Vulkan loader build
+name: Android 12 Vulkan loader build # Peanuts Native 0.2.0
 
 on:
   workflow_dispatch:
